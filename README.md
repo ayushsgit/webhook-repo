@@ -9,6 +9,25 @@ This guide will help you set up and run the Webhook project locally on your mach
 
 ---
 
+## Features & Event Logic
+
+This application listens for specific GitHub events and parses them into a structured format before storing them in MongoDB.
+
+### 1. Push Events
+* **Trigger:** Commits pushed to a repository.
+* **Data Captured:** Request ID (Commit Hash), Author, Branch references (From/To), and Timestamp.
+
+### 2. Pull Requests
+* **Trigger:** When a PR is `opened` or `reopened`.
+* **Logic:** Captures the source and target branches to track proposed changes.
+
+### 3. Merge Events (Custom Logic)
+* **Trigger:** When a PR is `closed` **AND** the `merged` boolean is `true`.
+* **Why this matters:** A `closed` action in GitHub webhooks can mean a PR was rejected (closed without merging) or accepted (merged).
+* **Implementation:** The application explicitly checks `payload['pull_request']['merged']` to distinguish actual merges from rejected PRs, logging the action as `MERGE` instead of generic `PULL_REQUEST`.
+
+---
+
 ## Step 1: Install Dependencies
 
 1.  **Navigate to the `webhook-repo` directory** in your terminal:
